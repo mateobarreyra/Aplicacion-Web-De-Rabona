@@ -39,3 +39,10 @@ type TablaPosicione struct {
 	PartidosEmpatados sql.NullInt32
 	PartidosPerdidos  sql.NullInt32
 }
+
+type Usuario struct {
+	ID           int32
+	Username     string
+	PasswordHash string
+	Rol          string
+}

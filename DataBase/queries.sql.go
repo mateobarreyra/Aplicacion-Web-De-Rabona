@@ -113,6 +113,31 @@ func (q *Queries) CreateTabla(ctx context.Context, arg CreateTablaParams) (Tabla
 	return i, err
 }
 
+const createUsuario = `-- name: CreateUsuario :one
+INSERT INTO usuarios (username, password_hash, rol)
+VALUES ($1, $2, $3)
+RETURNING id, username, rol
+`
+
+type CreateUsuarioParams struct {
+	Username     string
+	PasswordHash string
+	Rol          string
+}
+
+type CreateUsuarioRow struct {
+	ID       int32
+	Username string
+	Rol      string
+}
+
+func (q *Queries) CreateUsuario(ctx context.Context, arg CreateUsuarioParams) (CreateUsuarioRow, error) {
+	row := q.db.QueryRowContext(ctx, createUsuario, arg.Username, arg.PasswordHash, arg.Rol)
+	var i CreateUsuarioRow
+	err := row.Scan(&i.ID, &i.Username, &i.Rol)
+	return i, err
+}
+
 const deleteEquipo = `-- name: DeleteEquipo :exec
 
 DELETE FROM equipos 
@@ -260,6 +285,24 @@ func (q *Queries) GetTablaPorLiga(ctx context.Context, ligaID int32) ([]GetTabla
 		return nil, err
 	}
 	return items, nil
+}
+
+const getUsuarioByUsername = `-- name: GetUsuarioByUsername :one
+SELECT id, username, password_hash, rol
+FROM usuarios
+WHERE username = $1
+`
+
+func (q *Queries) GetUsuarioByUsername(ctx context.Context, username string) (Usuario, error) {
+	row := q.db.QueryRowContext(ctx, getUsuarioByUsername, username)
+	var i Usuario
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.PasswordHash,
+		&i.Rol,
+	)
+	return i, err
 }
 
 const listEquipos = `-- name: ListEquipos :many
@@ -429,57 +472,6 @@ func (q *Queries) ListPartidosLiga(ctx context.Context, ligaID int32) ([]Partido
 	return items, nil
 }
 
-const listTabla = `-- name: ListTabla :many
-SELECT t.liga_id, t.equipo_id, e.nombre as equipo, t.puntos, t.partidos_jugados, t.partidos_ganados, t.partidos_empatados, t.partidos_perdidos
-FROM tabla_posiciones t
-JOIN equipos e ON t.equipo_id = e.id
-WHERE t.liga_id = $1
-ORDER BY t.puntos DESC, e.nombre ASC
-`
-
-type ListTablaRow struct {
-	LigaID            int32
-	EquipoID          int32
-	Equipo            string
-	Puntos            sql.NullInt32
-	PartidosJugados   sql.NullInt32
-	PartidosGanados   sql.NullInt32
-	PartidosEmpatados sql.NullInt32
-	PartidosPerdidos  sql.NullInt32
-}
-
-func (q *Queries) ListTabla(ctx context.Context, ligaID int32) ([]ListTablaRow, error) {
-	rows, err := q.db.QueryContext(ctx, listTabla, ligaID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []ListTablaRow
-	for rows.Next() {
-		var i ListTablaRow
-		if err := rows.Scan(
-			&i.LigaID,
-			&i.EquipoID,
-			&i.Equipo,
-			&i.Puntos,
-			&i.PartidosJugados,
-			&i.PartidosGanados,
-			&i.PartidosEmpatados,
-			&i.PartidosPerdidos,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const restarTabla = `-- name: RestarTabla :exec
 UPDATE tabla_posiciones 
 SET puntos = puntos - $3, 
@@ -513,8 +505,8 @@ func (q *Queries) RestarTabla(ctx context.Context, arg RestarTablaParams) error 
 }
 
 const updateEquipo = `-- name: UpdateEquipo :exec
-UPDATE equipos 
-SET nombre = $2 
+UPDATE equipos
+SET nombre = $2
 WHERE id = $1
 RETURNING id, nombre
 `

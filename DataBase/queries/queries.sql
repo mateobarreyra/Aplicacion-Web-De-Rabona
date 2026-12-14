@@ -126,3 +126,13 @@ FROM tabla_posiciones t
 JOIN equipos e ON t.equipo_id = e.id
 WHERE t.liga_id = $1
 ORDER BY t.puntos DESC, e.nombre ASC;
+
+-- name: CreateUsuario :one
+INSERT INTO usuarios (username, password_hash, rol)
+VALUES ($1, $2, $3)
+RETURNING id, username, rol;
+
+-- name: GetUsuarioByUsername :one
+SELECT id, username, password_hash, rol
+FROM usuarios
+WHERE username = $1;
