@@ -19,7 +19,7 @@ import (
 func main() {
 	connStr := os.Getenv("DATABASE_URL")
 	if connStr == "" {
-		connStr = "postgres://postgres:tu_contraseña@localhost:5432/deRabona_db?sslmode=disable"
+		connStr = "postgres://postgres:Gtr4tt44@localhost:5432/derabona_db?sslmode=disable"
 	}
 
 	db, err := sql.Open("pgx", connStr)
@@ -34,7 +34,7 @@ func main() {
 	if err := db.PingContext(ctx); err != nil {
 		log.Fatalf("La base de datos no esta respondiendo: %v", err)
 	}
-	fmt.Println("Conexion a la base de datos exitosa.")
+	fmt.Println("Conexion a la base de datos local exitosa.")
 
 	// 1. Instanciamos el repositorio de sqlc
 	repo := DataBase.New(db)
