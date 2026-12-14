@@ -15,7 +15,7 @@ func nombreEquipo(equipos []DataBase.Equipo, id int32) string {
 	return fmt.Sprintf("Equipo #%d", id)
 }
 
-// 1. LISTA DE LIGAS
+// 1. LISTA DE LIGAS (Panel Admin)
 templ LigaList(ligas []DataBase.Liga) {
 	<div id="lista-ligas">
 		<figure>
@@ -72,7 +72,7 @@ templ LigaListConOOB(ligas []DataBase.Liga) {
 	@SelectsLigasOOB(ligas)
 }
 
-// 2. LISTA DE EQUIPOS
+// 2. LISTA DE EQUIPOS (Panel Admin)
 templ EquipoList(equipos []DataBase.Equipo) {
 	<div id="lista-equipos">
 		<figure>
@@ -127,7 +127,7 @@ templ EquipoListConOOB(equipos []DataBase.Equipo) {
 	@SelectsEquiposOOB(equipos)
 }
 
-// 3. LISTA DE PARTIDOS
+// 3. LISTA DE PARTIDOS (Panel Admin)
 templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
 	<div id="lista-partidos">
 		<figure>
@@ -186,7 +186,7 @@ templ PartidoListConTabla(partidos []DataBase.Partido, equipos []DataBase.Equipo
 	@TablaListOOB(ligas, tabla, ligaSeleccionada)
 }
 
-// 4. TABLA DE POSICIONES
+// 4. TABLA DE POSICIONES (Panel Admin)
 templ TablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
 	@tablaListRender(ligas, tabla, ligaSeleccionada, false)
 }
@@ -204,9 +204,9 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 		}
 	>
 		<form
-			action="/#seccion-tabla"
+			action="/admin#seccion-tabla"
 			method="GET"
-			hx-get="/"
+			hx-get="/admin"
 			hx-target="#lista-tabla"
 			hx-swap="outerHTML"
 			class="selector-liga-form"
@@ -269,6 +269,114 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 										Sacar
 									</button>
 								</td>
+							</tr>
+						}
+					}
+				</tbody>
+			</table>
+		</figure>
+	</div>
+}
+
+// =========================================================================
+// 5. VISTAS PÚBLICAS (Solo lectura, sin botones de borrado ni edición)
+// =========================================================================
+
+templ PublicPartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
+	<figure>
+		<table>
+			<thead>
+				<tr>
+					<th>Encuentro</th>
+					<th>Resultado</th>
+					<th>Estado</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(partidos) == 0 {
+					<tr>
+						<td colspan="3" class="empty-msg">No hay partidos programados para hoy.</td>
+					</tr>
+				}
+				for _, p := range partidos {
+					<tr>
+						<td>
+							<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
+							{ " vs " }
+							<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+						</td>
+						<td>
+							<strong>{ fmt.Sprintf("%d - %d", p.GolesLocal.Int32, p.GolesVisitante.Int32) }</strong>
+						</td>
+						<td><mark>{ p.Estado.String }</mark></td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</figure>
+}
+
+templ PublicTablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
+	<div id="lista-tabla-publica">
+		<form
+			action="/#seccion-tabla-publica"
+			method="GET"
+			hx-get="/"
+			hx-target="#lista-tabla-publica"
+			hx-swap="outerHTML"
+			class="selector-liga-form"
+		>
+			<select name="liga_id" required>
+				<option value="">-- Seleccionar Liga para ver posiciones --</option>
+				for _, l := range ligas {
+					<option value={ fmt.Sprintf("%d", l.ID) } selected?={ l.ID == ligaSeleccionada }>
+						{ l.Nombre } ({ l.Pais })
+					</option>
+				}
+			</select>
+			<button type="submit" class="contrast">Ver Tabla</button>
+		</form>
+
+		<figure>
+			<table class="tabla-posiciones">
+				<thead>
+					<tr>
+						<th class="col-pos">#</th>
+						<th class="col-equipo">Equipo</th>
+						<th class="col-pts" title="Puntos">Pts</th>
+						<th class="col-stat" title="Partidos Jugados">PJ</th>
+						<th class="col-stat" title="Partidos Ganados">G</th>
+						<th class="col-stat" title="Partidos Empatados">E</th>
+						<th class="col-stat" title="Partidos Perdidos">P</th>
+					</tr>
+				</thead>
+				<tbody>
+					if ligaSeleccionada == 0 {
+						<tr>
+							<td colspan="7" class="empty-msg">Seleccioná una liga arriba para visualizar la tabla de posiciones.</td>
+						</tr>
+					} else if len(tabla) == 0 {
+						<tr>
+							<td colspan="7" class="empty-msg">Todavía no hay equipos inscriptos en esta competición.</td>
+						</tr>
+					} else {
+						for i, pos := range tabla {
+							<tr class={ templ.KV("fila-lider", i == 0) }>
+								<td class="col-pos">
+									<span class={ "badge-pos", templ.KV("pos-1", i == 0) }>
+										{ fmt.Sprintf("%d", i+1) }
+									</span>
+								</td>
+								<td class="col-equipo">
+									<strong>{ pos.Equipo }</strong>
+								</td>
+								<td class="col-pts">
+									<span class="pts-pill">{ fmt.Sprintf("%d", pos.Puntos.Int32) }</span>
+								</td>
+								<td class="col-stat">{ fmt.Sprintf("%d", pos.PartidosJugados.Int32) }</td>
+								<td class="col-stat stat-g">{ fmt.Sprintf("%d", pos.PartidosGanados.Int32) }</td>
+								<td class="col-stat">{ fmt.Sprintf("%d", pos.PartidosEmpatados.Int32) }</td>
+								<td class="col-stat stat-p">{ fmt.Sprintf("%d", pos.PartidosPerdidos.Int32) }</td>
 							</tr>
 						}
 					}

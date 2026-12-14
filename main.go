@@ -44,6 +44,10 @@ func main() {
 	ligaService := &Logic.LigasService{Repo: repo}
 	partidoService := &Logic.PartidosService{Repo: repo, DB: db}
 	tablaService := &Logic.TablaService{Repo: repo}
+	authService := &Logic.AuthService{Repo: repo}
+
+	// Crear usuario administrador inicial (admin / admin123) si aún no existe
+	authService.SeedUsuarios(ctx)
 
 	// 3. Instanciamos los Handlers inyectándoles los services correspondientes
 	homeHandler := &Handler.HomeHandler{
@@ -52,13 +56,14 @@ func main() {
 		Partidos: partidoService,
 		Tabla:    tablaService,
 	}
+	authHandler := &Handler.AuthHandler{Service: authService}
 	equipoHandler := &Handler.EquiposHandler{Service: equipoService}
 	ligaHandler := &Handler.LigasHandler{Service: ligaService}
 	partidoHandler := &Handler.PartidosHandler{
 		Service: partidoService,
 		Equipos: equipoService,
-		Ligas: ligaService,
-		Tabla: tablaService,
+		Ligas:   ligaService,
+		Tabla:   tablaService,
 	}
 	tablaHandler := &Handler.TablaHandler{
 		Service: tablaService,
@@ -68,24 +73,30 @@ func main() {
 	// 4. Creamos el Multiplexor (ServeMux) y configuramos las rutas
 	mux := http.NewServeMux()
 
-	// Página principal (solo la raíz exacta "/")
-	mux.HandleFunc("GET /{$}", homeHandler.Index)
+	// Rutas públicas (Partidos y Posiciones + Login)
+	mux.HandleFunc("GET /{$}", homeHandler.PublicIndex)
+	mux.HandleFunc("GET /login", authHandler.LoginPage)
+	mux.HandleFunc("POST /login", authHandler.LoginSubmit)
+	mux.HandleFunc("POST /logout", authHandler.Logout)
 
-	// Equipos (Creación y Borrado reactivo con HTMX)
-	mux.HandleFunc("POST /equipos", equipoHandler.Create)
-	mux.HandleFunc("DELETE /equipos/{id}", equipoHandler.Delete)
+	// Panel de Administración (requiere login con rol "admin")
+	mux.HandleFunc("GET /admin", Handler.RequireAdmin(authService, homeHandler.AdminIndex))
 
-	// Ligas (Creación y Borrado reactivo con HTMX)
-	mux.HandleFunc("POST /ligas", ligaHandler.Create)
-	mux.HandleFunc("DELETE /ligas/{id}", ligaHandler.Delete)
+	// Equipos (Creación y Borrado reactivo con HTMX - Solo Admin)
+	mux.HandleFunc("POST /equipos", Handler.RequireAdmin(authService, equipoHandler.Create))
+	mux.HandleFunc("DELETE /equipos/{id}", Handler.RequireAdmin(authService, equipoHandler.Delete))
 
-	// Partidos (Creación y Borrado reactivo con HTMX)
-	mux.HandleFunc("POST /partidos", partidoHandler.Create)
-	mux.HandleFunc("DELETE /partidos/{id}", partidoHandler.Delete)
+	// Ligas (Creación y Borrado reactivo con HTMX - Solo Admin)
+	mux.HandleFunc("POST /ligas", Handler.RequireAdmin(authService, ligaHandler.Create))
+	mux.HandleFunc("DELETE /ligas/{id}", Handler.RequireAdmin(authService, ligaHandler.Delete))
 
-	// Tabla de Posiciones (Inscripción y Borrado reactivo con HTMX)
-	mux.HandleFunc("POST /tabla", tablaHandler.Create)
-	mux.HandleFunc("DELETE /tabla/{liga_id}/{equipo_id}", tablaHandler.Delete)
+	// Partidos (Creación y Borrado reactivo con HTMX - Solo Admin)
+	mux.HandleFunc("POST /partidos", Handler.RequireAdmin(authService, partidoHandler.Create))
+	mux.HandleFunc("DELETE /partidos/{id}", Handler.RequireAdmin(authService, partidoHandler.Delete))
+
+	// Tabla de Posiciones (Inscripción y Borrado reactivo con HTMX - Solo Admin)
+	mux.HandleFunc("POST /tabla", Handler.RequireAdmin(authService, tablaHandler.Create))
+	mux.HandleFunc("DELETE /tabla/{liga_id}/{equipo_id}", Handler.RequireAdmin(authService, tablaHandler.Delete))
 
 	// 5. Servidor de archivos estáticos
 	fileServer := http.FileServer(http.Dir("./static"))

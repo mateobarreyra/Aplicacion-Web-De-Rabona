@@ -3,7 +3,7 @@ package Views
 import "DeRabona/DataBase"
 
 // Estructura base de la página (HTML, HEAD, BODY)
-templ Layout(title string) {
+templ Layout(title string, enPanelAdmin bool, username string) {
 	<!DOCTYPE html>
 	<html lang="es" data-theme="light" style="scroll-behavior: smooth;">
 		<head>
@@ -22,13 +22,26 @@ templ Layout(title string) {
 			<div class="navbar-sticky">
 				<nav class="container">
 					<ul>
-						<li><strong>⚽ De Rabona</strong></li>
+						<li><a href="/" style="text-decoration: none; color: inherit;"><strong>⚽ De Rabona</strong></a></li>
 					</ul>
 					<ul>
-						<li><a href="#seccion-ligas">Ligas</a></li>
-						<li><a href="#seccion-equipos">Equipos</a></li>
-						<li><a href="#seccion-partidos">Partidos</a></li>
-						<li><a href="#seccion-tabla">Posiciones</a></li>
+						if enPanelAdmin {
+							<li><a href="#seccion-ligas">Ligas</a></li>
+							<li><a href="#seccion-equipos">Equipos</a></li>
+							<li><a href="#seccion-partidos">Partidos</a></li>
+							<li><a href="#seccion-tabla">Posiciones</a></li>
+							<li><a href="/">Vista Pública</a></li>
+							<li>
+								<form action="/logout" method="POST" style="margin: 0;">
+									<button type="submit" class="secondary outline" style="padding: 0.35rem 0.75rem;">
+										Salir ({ username })
+									</button>
+								</form>
+							</li>
+						} else {
+							<li><a href="#seccion-partidos-hoy">Partidos</a></li>
+							<li><a href="#seccion-tabla-publica">Posiciones</a></li>
+						}
 					</ul>
 				</nav>
 			</div>
@@ -44,14 +57,39 @@ templ Layout(title string) {
 	</html>
 }
 
-// Componente de página principal que une el Layout, los formularios y las listas
-templ IndexPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32, errorMsg string) {
-	@Layout("De Rabona - Página de fútbol") {
-		<!-- ENCABEZADO / TÍTULO Y DESCRIPCIÓN -->
+// 1. PÁGINA PRINCIPAL PÚBLICA (Partidos del día y Tablas de Posiciones)
+templ PublicPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
+	@Layout("De Rabona - Partidos y Posiciones", false, "") {
 		<div class="hero-banner">
 			<h1>⚽ De Rabona</h1>
 			<p>
-				Bienvenido al panel de administración de De Rabona. Aquí podrás crear y actualizar ligas, equipos y partidos de fútbol al instante.
+				Resultados de la jornada y tablas de posiciones actualizadas al instante.
+			</p>
+		</div>
+
+		<section id="seccion-partidos-hoy">
+			<article>
+				<header><strong>📅 Partidos del Día</strong></header>
+				@PublicPartidoList(partidos, equipos)
+			</article>
+		</section>
+
+		<section id="seccion-tabla-publica">
+			<article>
+				<header><strong>🏆 Tabla de Posiciones</strong></header>
+				@PublicTablaList(ligas, tabla, ligaSeleccionada)
+			</article>
+		</section>
+	}
+}
+
+// 2. PANEL DE ADMINISTRACIÓN (Acceso exclusivo tras login como admin)
+templ AdminPage(username string, ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32, errorMsg string) {
+	@Layout("De Rabona - Panel de Administración", true, username) {
+		<div class="hero-banner">
+			<h1>⚙️ Panel de Administración</h1>
+			<p>
+				Sesión iniciada como <strong>{ username }</strong>. Aquí podrás crear y actualizar ligas, equipos y partidos de fútbol al instante.
 			</p>
 		</div>
 
