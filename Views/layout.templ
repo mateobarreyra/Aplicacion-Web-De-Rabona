@@ -1,0 +1,99 @@
+package Views
+
+import "DeRabona/DataBase"
+
+// Estructura base de la página (HTML, HEAD, BODY)
+templ Layout(title string) {
+	<!DOCTYPE html>
+	<html lang="es" data-theme="light" style="scroll-behavior: smooth;">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<!-- Pico.css para el estilo base -->
+			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"/>
+			<!-- Tu hoja de estilos personalizada -->
+			<link rel="stylesheet" href="/static/styles.css"/>
+			<!-- HTMX para interactividad sin recarga de página -->
+			<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+		</head>
+		<body>
+			<!-- ÍNDICE DE NAVEGACIÓN FIJO ARRIBA -->
+			<div class="navbar-sticky">
+				<nav class="container">
+					<ul>
+						<li><strong>⚽ De Rabona</strong></li>
+					</ul>
+					<ul>
+						<li><a href="#seccion-ligas">Ligas</a></li>
+						<li><a href="#seccion-equipos">Equipos</a></li>
+						<li><a href="#seccion-partidos">Partidos</a></li>
+						<li><a href="#seccion-tabla">Posiciones</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<main class="container">
+				{ children... }
+			</main>
+
+			<footer class="container" style="text-align: center; padding: 2rem 0;">
+				<small>⚽ De Rabona</small>
+			</footer>
+		</body>
+	</html>
+}
+
+// Componente de página principal que une el Layout, los formularios y las listas
+templ IndexPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32, errorMsg string) {
+	@Layout("De Rabona - Página de fútbol") {
+		<!-- ENCABEZADO / TÍTULO Y DESCRIPCIÓN -->
+		<div class="hero-banner">
+			<h1>⚽ De Rabona</h1>
+			<p>
+				Bienvenido al panel de administración de De Rabona. Aquí podrás crear y actualizar ligas, equipos y partidos de fútbol al instante.
+			</p>
+		</div>
+
+		<section id="seccion-ligas">
+			<article>
+				<header><strong>Ligas y Competiciones</strong></header>
+				<div class="grid">
+					<div>@LigaForm()</div>
+					<div>@LigaList(ligas)</div>
+				</div>
+			</article>
+		</section>
+
+		<section id="seccion-equipos">
+			<article>
+				<header><strong>Equipos</strong></header>
+				<div class="grid">
+					<div>@EquipoForm()</div>
+					<div>@EquipoList(equipos)</div>
+				</div>
+			</article>
+		</section>
+
+		<section id="seccion-partidos">
+			<article>
+				<header><strong>Partidos y Resultados</strong></header>
+				@AlertaErrorPartidos(errorMsg, false)
+				<div class="grid">
+					<div>@PartidoForm(ligas, equipos)</div>
+					<div>@PartidoList(partidos, equipos)</div>
+				</div>
+			</article>
+		</section>
+
+		<!-- SECCIÓN TABLA A LO ANCHO -->
+		<section id="seccion-tabla">
+			<article>
+				<header><strong>Tabla de Posiciones</strong></header>
+				@TablaForm(ligas, equipos)
+				<hr/>
+				@TablaList(ligas, tabla, ligaSeleccionada)
+			</article>
+		</section>
+	}
+}
