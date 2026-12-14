@@ -1,64 +1,25 @@
-# Trabajo Práctico N° 6: Interfaces Reactivas con HTMX y Templ
+Actualización: Interfaz Reactiva (HTMX) y Control de Acceso por Roles
 
-## Descripción del Proyecto
-Este proyecto evoluciona el sistema **"De Rabona"** desde un enfoque de Server-Side Rendering (SSR) con recargas completas hacia una **interfaz web reactiva con experiencia de Single-Page Application (SPA)**. Se utilizan componentes HTML fuertemente tipados en Go mediante **`templ`**, estilos con **Pico.css** complementados por una hoja de estilos propia (`static/styles.css`), e **HTMX** para realizar actualizaciones parciales del DOM sin recargar la página.
+Este documento detalla las modificaciones realizadas sobre la arquitectura en tres capas (`DataBase`, `Logic`, `Handler`/`Views`) de **De Rabona** para incorporar interactividad sin recarga de página mediante **HTMX**, autenticación segura con **JWT y bcrypt**, y la separación entre una portada pública de solo lectura y un panel privado de administración.
 
-El sistema cumple estrictamente con la restricción de **cero archivos de JavaScript (`.js`)** en el repositorio, resolviendo toda la interactividad mediante atributos declarativos de HTMX (`hx-post`, `hx-delete`, `hx-get`, `hx-target`, `hx-swap` y `hx-swap-oob`). En lugar de redirigir tras cada operación, el servidor devuelve únicamente los fragmentos de HTML actualizados (o respuestas vacías `200 OK` al eliminar filas) e incluye actualizaciones fuera de banda (*Out-of-Band Swaps*) para mantener sincronizados los menús desplegables en tiempo real. La persistencia se gestiona en PostgreSQL mediante consultas tipadas generadas con **`sqlc`** y transacciones SQL, manteniendo la arquitectura en capas (`Handler`, `Logic`, `DataBase`, `Views`).
+---
 
-## Componentes principales
-- `Views/`: Contiene los componentes `.templ` (`layout.templ`, `entity_form.templ`, `entity_list.templ`) que cargan HTMX en el `<head>`, definen los formularios reactivos con `hx-post`, los selectores sincronizados con `hx-swap-oob="true"` y las tablas identificadas por ID con botones de borrado `hx-delete`.
-- `Handler/`: Capa de presentación HTTP que procesa la carga inicial (`GET /`), las consultas parciales mediante la cabecera `HX-Request`, las creaciones reactivas (`POST /<entidades>`) devolviendo solo el fragmento de la lista actualizada, y las bajas (`DELETE /<entidades>/{id}`) devolviendo `200 OK` vacío para remover la fila del DOM.
-- `Logic/`: Capa de lógica de negocio y servicios que validan las reglas del dominio (inscripción de equipos, cálculo automático de puntos al finalizar o eliminar partidos, y manejo de transacciones).
-- `DataBase/`: Repositorio de acceso a datos generado automáticamente por `sqlc` a partir del esquema y consultas SQL de PostgreSQL.
-- `static/`: Directorio exclusivo para recursos estáticos que aloja la hoja de estilos personalizada (`styles.css`), sin archivos `.js`.
-- `main.go`: Punto de entrada de la aplicación encargado de la conexión a PostgreSQL, inyección de dependencias, registro de rutas (`GET`, `POST` y `DELETE`) en `http.ServeMux` y servidor de archivos estáticos.
+Resumen de Modificaciones
 
-## Requisitos Previos
-- **Go**: versión `1.27.0` (según lo especificado en `go.mod`)
-- **Docker y Docker Compose** (para la ejecución de PostgreSQL y contenedores de prueba)
-- **Herramientas CLI**: `templ`, `sqlc` y `hurl` instaladas en el entorno
-- **Make**
-- **Navegador Web Moderno** (Chrome, Firefox, Edge, Opera GX, etc.)
+### 1. Interfaz Reactiva sin Recarga de Página (HTMX + `templ`)
+Se reemplazó el flujo tradicional de envío de formularios con redirección completa (*Post/Redirect/Get*) por actualizaciones parciales del DOM:
+* **Creación y consulta parcial (`hx-post`, `hx-get`):** Al crear ligas, equipos, partidos o inscripciones, los handlers devuelven únicamente el fragmento HTML de la tabla actualizada (`hx-target` + `hx-swap="outerHTML"`) y resetean el formulario automáticamente.
+* **Borrado reactivo (`hx-delete`):** Cada fila incorpora botones que envían peticiones `DELETE` a endpoints RESTful (`/ligas/{id}`, `/equipos/{id}`, `/partidos/{id}`, `/tabla/{liga_id}/{equipo_id}`) y eliminan el elemento `<tr>` correspondiente del DOM al recibir `200 OK`.
+* **Sincronización Out-of-Band (`hx-swap-oob="true"`):** Al crear o eliminar ligas y equipos, se actualizan en simultáneo todos los selectores (`<select>`) dependientes; al registrar o borrar partidos finalizados, se refresca automáticamente la tabla de posiciones y las alertas de validación.
 
-## Flujo de uso del Panel de Administración
-1. **Ligas**: Crear una competición indicando su nombre y país (`hx-post="/ligas"`). La tabla de ligas y todos los menús desplegables de la página se actualizan instantáneamente sin recargar. Permite eliminar ligas con confirmación (`hx-delete="/ligas/{id}"`), quitando la fila de la tabla en el acto.
-2. **Equipos**: Registrar clubes indicando su nombre (`hx-post="/equipos"`), actualizando al instante el listado y los selectores de partidos e inscripciones, o eliminarlos dinámicamente (`hx-delete="/equipos/{id}"`).
-3. **Tabla de Posiciones (Inscripción y Consulta)**: Inscribir equipos en una liga (`hx-post="/tabla"`), consultar las posiciones de cualquier competición sin mover la pantalla (`hx-get="/"` hacia `#lista-tabla`) o quitar equipos de una liga (`hx-delete="/tabla/{liga_id}/{equipo_id}"`).
-4. **Partidos**: Registrar encuentros (`hx-post="/partidos"`) seleccionando la liga, equipo local, equipo visitante, goles y estado (`pendiente` o `finalizado`). Si el partido se registra como `finalizado`, el sistema actualiza automáticamente los partidos jugados, ganados, empatados, perdidos y puntos en la tabla de posiciones, o los revierte al borrar el partido (`hx-delete="/partidos/{id}"`).
+### 2. Autenticación y Control de Acceso (`JWT` + `bcrypt`)
+Se implementó un sistema de seguridad *stateless* adaptado a aplicaciones Server-Side Rendering:
+* **Almacenamiento seguro de credenciales:** Nueva tabla `usuarios` en PostgreSQL (`schema.sql`) y consultas tipadas en `sqlc` (`queries.sql`). Las contraseñas se almacenan exclusivamente mediante hash **bcrypt** (`Logic/auth_service.go`).
+* **Tokens JWT en Cookies `HttpOnly`:** Al iniciar sesión, el servidor firma un token **JWT (`HS256`)** con los *claims* `username` y `rol`, enviándolo en una cookie con atributos `HttpOnly` y `SameSite=Lax`. El navegador adjunta la credencial automáticamente en cada petición estándar o de HTMX, mitigando ataques XSS y CSRF sin requerir JavaScript en el cliente.
+* **Middleware de autorización (`RequireAdmin`):** Intercepta todas las vistas administrativas y operaciones de escritura/borrado (`POST` y `DELETE`), verificando la firma del token y exigiendo `rol == "admin"`. Soporta redirecciones tanto tradicionales (`303 See Other`) como asíncronas mediante la cabecera `HX-Redirect`.
+* **Usuario inicial automático (`SeedUsuarios`):** Al iniciar el servidor, se crea automáticamente una cuenta administradora por defecto si aún no existe en la base de datos.
 
-## Instrucciones de ejecución
-
-Para probar la interfaz y el funcionamiento integral del sistema, sigue estos pasos:
-
-
-
-**Clonar el repositorio** y abrir una terminal en el directorio raíz.
-**Posicionarse en la rama correspondiente a la entrega (`tp6`)**:
-```bash
-
-git fetch origin
-
-git checkout tp6
-
-```
-
-3. **Ejecutar el sistema mediante el Makefile**:
-
-Este comando realiza automáticamente la limpieza de contenedores previos, levanta la base de datos, espera a que esté activa, ejecuta sqlc, compila los componentes de templ y levanta el servidor Go:
-
-```bash
-
-make run-app
-
-```
-
-4. **Acceder a la Interfaz de Usuario**:
-
-Abrir un navegador web.
-Ingresar a **`http://localhost:8080/`**
-Desde el panel, podrás interactuar visualmente con las Ligas, Equipos, Partidos y la Tabla de Posiciones, reflejándose los cambios directamente en la base de datos.
-
-
-5. **Finalizar ejecución**
-
-Presionar ctrl + C desde la consola.
+### 3. Separación en Dos Vistas: Portada Pública vs. Panel Admin
+Se dividió la interfaz en dos experiencias independientes:
+* **Vista Pública (`GET /`):** Página de solo lectura (`PublicPage`, `PublicPartidoList`, `PublicTablaList`) donde los visitantes visualizan únicamente los partidos de la jornada y las tablas de posiciones (con filtro por liga vía HTMX), sin formularios de edición, botones de borrado ni enlaces visibles hacia el panel administrativo.
+* **Panel de Administración (`GET /admin`):** Accesible únicamente tras autenticarse en `/login`. Concentra la gestión completa de ligas, equipos, partidos e inscripciones, junto con el cierre de sesión (`POST /logout`).
