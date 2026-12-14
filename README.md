@@ -2,7 +2,7 @@ Monitoreo y Observabilidad (Prometheus + Grafana)
 
 Este documento describe la arquitectura, instrumentación y visualización implementada para monitorear el rendimiento y la disponibilidad de la aplicación web De Rabona, siguiendo el estándar RED (Rate, Errors, Duration) y las métricas nativas del runtime de Go.
 
-🏗️ Arquitectura de Monitoreo
+Arquitectura de Monitoreo
 
 El sistema utiliza un modelo pull-based con Prometheus y visualización en tiempo real mediante Grafana,
 
@@ -13,7 +13,7 @@ Prometheus (localhost:9090): Contenedor Docker que recolecta (scrapea) las métr
 
 Grafana (localhost:3000): Contenedor Docker conectado a Prometheus mediante la red interna de Compose (http://prometheus:9090), encargado de graficar las consultas PromQL en tiempo real.
 
-📈 Métricas Instrumentadas
+Métricas Instrumentadas
 
 La instrumentación se centralizó en un único middleware HTTP (Handler/metrics_middleware.go) que envuelve el http.ServeMux principal sin acoplar lógica de monitoreo dentro de los handlers de negocio:
 
