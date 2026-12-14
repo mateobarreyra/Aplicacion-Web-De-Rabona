@@ -1,4 +1,4 @@
-Aplicación: De Rabona (Resultados y seguimiento de partidos de fútbol en tiempo real).
+#Aplicación: De Rabona (Resultados y seguimiento de partidos de fútbol en tiempo real).
 
 # Definición del Dominio
 La aplicación permitirá registrar y actualizar partidos de fútbol. Para representar esta información, la entidad principal será Partido, la cual almacenará los siguientes datos:
