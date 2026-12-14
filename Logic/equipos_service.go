@@ -7,7 +7,7 @@ import (
 	"errors"
 )
 
-// EquiposService maneja la lógica de negocio para los equipos
+// EquiposService maneja la lógica de negocio para los equipos-
 type EquiposService struct {
 	Repo *DataBase.Queries
 	DB   *sql.DB // se usa para abrir transacciones
