@@ -92,3 +92,9 @@ run-app:
 
 	echo "3. Arrancando la aplicación en http://localhost:8080/ (Ctrl+C para salir)"
 	DATABASE_URL="$(DB_URL)" go run main.go
+
+monitoring-up:
+	docker compose up -d prometheus grafana
+
+monitoring-down:
+	docker compose stop prometheus grafana

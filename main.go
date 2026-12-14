@@ -10,6 +10,7 @@ import (
 	"time"         // Manejo de duraciones y fechas (los 5 segundos del timeout)
 
 	_ "github.com/jackc/pgx/v5/stdlib" // Driver de PostgreSQL (se registra internamente)
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"DeRabona/DataBase" // Repositorio de consultas generado por sqlc
 	"DeRabona/Handler"  // Capa de Presentación (Handlers HTTP)
@@ -73,6 +74,9 @@ func main() {
 	// 4. Creamos el Multiplexor (ServeMux) y configuramos las rutas
 	mux := http.NewServeMux()
 
+	// Endpoint de métricas para Prometheus
+	mux.Handle("GET /metrics", promhttp.Handler())
+
 	// Rutas públicas (Partidos y Posiciones + Login)
 	mux.HandleFunc("GET /{$}", homeHandler.PublicIndex)
 	mux.HandleFunc("GET /login", authHandler.LoginPage)
@@ -105,7 +109,8 @@ func main() {
 	port := ":8080"
 	fmt.Printf("Servidor escuchando en http://localhost%s\n", port)
 
-	err = http.ListenAndServe(port, mux)
+	// Envolvemos todo el mux con MetricsMiddleware
+	err = http.ListenAndServe(port, Handler.MetricsMiddleware(mux))
 	if err != nil {
 		fmt.Printf("Error al iniciar el servidor: %s\n", err)
 	}

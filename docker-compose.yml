@@ -1,26 +1,32 @@
 services:
-  postgresql:
-    image: "postgres:16"
-    container_name: postgres_container
+  prometheus:
+    image: prom/prometheus:v3.3.0
+    container_name: derabona_prometheus
     ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_DB: deRabona_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: tu_contraseña
-    volumes: 
-      - postgres_data:/var/lib/postgresql/data # hace que los datos persistan aunque se borre el contenedor
-      - ./DataBase/schema:/docker-entrypoint-initdb.d # inicializa la estructura de la base de datos la primera vez que se crea el contenedor
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
-  api:  
+  grafana:
+    image: grafana/grafana:11.6.0
+    container_name: derabona_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+
+  api:
     build: .
     container_name: api_deRabona
+    profiles: ["full"]
     ports:
       - "8080:8080"
-    depends_on:
-      - postgresql
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      - DATABASE_URL=postgres://postgres:tu_contraseña@postgres_container:5432/deRabona_db?sslmode=disable
-
-volumes: 
-  postgres_data:
+      - DATABASE_URL=postgres://postgres:Gtr4tt44@host.docker.internal:5432/derabona_db?sslmode=disabledocker compose up -d
