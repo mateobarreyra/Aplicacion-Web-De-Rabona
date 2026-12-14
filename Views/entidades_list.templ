@@ -1,0 +1,196 @@
+package Views
+
+import (
+	"fmt"
+	"DeRabona/DataBase"
+)
+
+// Función auxiliar para obtener el nombre del equipo a partir de su ID
+func nombreEquipo(equipos []DataBase.Equipo, id int32) string {
+	for _, eq := range equipos {
+		if eq.ID == id {
+			return eq.Nombre
+		}
+	}
+	return fmt.Sprintf("Equipo #%d", id)
+}
+
+// 1. LISTA DE LIGAS
+templ LigaList(ligas []DataBase.Liga) {
+	<figure>
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Nombre</th>
+					<th>País</th>
+					<th>Acción</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(ligas) == 0 {
+					<tr>
+						<td colspan="4" class="empty-msg">No hay ligas registradas.</td>
+					</tr>
+				}
+				for _, l := range ligas {
+					<tr>
+						<td>{ fmt.Sprintf("%d", l.ID) }</td>
+						<td><strong>{ l.Nombre }</strong></td>
+						<td>{ l.Pais }</td>
+						<td>
+							<form action="/ligas/eliminar" method="POST" style="margin:0;">
+								<input type="hidden" name="id" value={ fmt.Sprintf("%d", l.ID) }/>
+								<button type="submit" class="secondary outline">Borrar</button>
+							</form>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</figure>
+}
+
+// 2. LISTA DE EQUIPOS
+templ EquipoList(equipos []DataBase.Equipo) {
+	<figure>
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Nombre del Club</th>
+					<th>Acción</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(equipos) == 0 {
+					<tr>
+						<td colspan="3" class="empty-msg">No hay equipos registrados.</td>
+					</tr>
+				}
+				for _, eq := range equipos {
+					<tr>
+						<td>{ fmt.Sprintf("%d", eq.ID) }</td>
+						<td><strong>{ eq.Nombre }</strong></td>
+						<td>
+							<form action="/equipos/eliminar" method="POST" style="margin:0;">
+								<input type="hidden" name="id" value={ fmt.Sprintf("%d", eq.ID) }/>
+								<button type="submit" class="secondary outline">Borrar</button>
+							</form>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</figure>
+}
+
+// 3. LISTA DE PARTIDOS
+templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
+	<figure>
+		<table>
+			<thead>
+				<tr>
+					<th>Partido y Resultado</th>
+					<th>Estado</th>
+					<th>Acción</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(partidos) == 0 {
+					<tr>
+						<td colspan="3" class="empty-msg">No hay partidos registrados.</td>
+					</tr>
+				}
+				for _, p := range partidos {
+					<tr>
+						<td>
+							<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
+							{ fmt.Sprintf(" %d - %d ", p.GolesLocal.Int32, p.GolesVisitante.Int32) }
+							<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+						</td>
+						<td><mark>{ p.Estado.String }</mark></td>
+						<td>
+							<form action="/partidos/eliminar" method="POST" style="margin:0;">
+								<input type="hidden" name="id" value={ fmt.Sprintf("%d", p.ID) }/>
+								<button type="submit" class="secondary outline">Borrar</button>
+							</form>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</figure>
+}
+
+// 4. TABLA DE POSICIONES PROLIJA A LO ANCHO
+templ TablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
+	<div>
+		<form action="/#seccion-tabla" method="GET" class="selector-liga-form">
+			<select name="liga_id" required>
+				<option value="">-- Seleccionar Liga para ver posiciones --</option>
+				for _, l := range ligas {
+					<option value={ fmt.Sprintf("%d", l.ID) } selected?={ l.ID == ligaSeleccionada }>
+						 { l.Nombre } ({ l.Pais })
+					</option>
+				}
+			</select>
+			<button type="submit" class="contrast">Ver Tabla</button>
+		</form>
+
+		<figure>
+			<table class="tabla-posiciones">
+				<thead>
+					<tr>
+						<th class="col-pos">#</th>
+						<th class="col-equipo">Equipo</th>
+						<th class="col-pts" title="Puntos">Pts</th>
+						<th class="col-stat" title="Partidos Jugados">PJ</th>
+						<th class="col-stat" title="Partidos Ganados">G</th>
+						<th class="col-stat" title="Partidos Empatados">E</th>
+						<th class="col-stat" title="Partidos Perdidos">P</th>
+						<th class="col-accion">Acción</th>
+					</tr>
+				</thead>
+				<tbody>
+					if ligaSeleccionada == 0 {
+						<tr>
+							<td colspan="8" class="empty-msg"> Seleccioná una liga arriba para visualizar la tabla de posiciones.</td>
+						</tr>
+					} else if len(tabla) == 0 {
+						<tr>
+							<td colspan="8" class="empty-msg">Todavía no hay equipos inscriptos en esta competición.</td>
+						</tr>
+					} else {
+						for i, pos := range tabla {
+							<tr class={ templ.KV("fila-lider", i == 0) }>
+								<td class="col-pos">
+									<span class={ "badge-pos", templ.KV("pos-1", i == 0) }>
+										{ fmt.Sprintf("%d", i+1) }
+									</span>
+								</td>
+								<td class="col-equipo">
+									<strong>{ pos.Equipo }</strong>
+								</td>
+								<td class="col-pts">
+									<span class="pts-pill">{ fmt.Sprintf("%d", pos.Puntos.Int32) }</span>
+								<td class="col-stat">{ fmt.Sprintf("%d", pos.PartidosJugados.Int32) }</td>
+								<td class="col-stat stat-g">{ fmt.Sprintf("%d", pos.PartidosGanados.Int32) }</td>
+								<td class="col-stat">{ fmt.Sprintf("%d", pos.PartidosEmpatados.Int32) }</td>
+								<td class="col-stat stat-p">{ fmt.Sprintf("%d", pos.PartidosPerdidos.Int32) }</td>
+								</td>
+								<td class="col-accion">
+									<form action="/tabla/eliminar" method="POST" style="margin:0;">
+										<input type="hidden" name="liga_id" value={ fmt.Sprintf("%d", pos.LigaID) }/>
+										<input type="hidden" name="equipo_id" value={ fmt.Sprintf("%d", pos.EquipoID) }/>
+										<button type="submit" class="secondary outline" title="Quitar de la liga">Sacar</button>
+									</form>
+								</td>
+							</tr>
+						}
+					}
+				</tbody>
+			</table>
+		</figure>
+	</div>
+}
