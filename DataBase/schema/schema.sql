@@ -35,3 +35,9 @@ CREATE TABLE partidos(
     goles_visitante INT,
     estado VARCHAR(20) DEFAULT 'pendiente'
 );
+CREATE TABLE IF NOT EXISTS usuarios (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    rol TEXT NOT NULL CHECK (rol IN ('admin', 'usuario'))
+);
