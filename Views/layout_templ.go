@@ -6,12 +6,10 @@ package Views
 
 //lint:file-ignore SA4006 This context is only used if a nested component is present.
 
-import (
-	"DeRabona/DataBase"
+import "github.com/a-h/templ"
+import templruntime "github.com/a-h/templ/runtime"
 
-	"github.com/a-h/templ"
-	templruntime "github.com/a-h/templ/runtime"
-)
+import "DeRabona/DataBase"
 
 // Estructura base de la página (HTML, HEAD, BODY)
 func Layout(title string, enPanelAdmin bool, username string) templ.Component {
@@ -119,7 +117,7 @@ func PublicPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []Dat
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div class=\"hero-banner\"><h1>⚽ De Rabona</h1><p>Resultados de la jornada y tablas de posiciones actualizadas al instante.</p></div><section id=\"seccion-partidos-hoy\"><article><header><strong>📅 Partidos</strong></header>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div class=\"hero-banner\"><h1>⚽ De Rabona</h1><p>Resultados de la jornada y tablas de posiciones actualizadas al instante.</p></div><section id=\"seccion-partidos-hoy\"><article><header><strong>📅 Partidos del Día</strong></header>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
