@@ -1,5 +1,3 @@
-# Trabajo Práctico 1: Mi Primera Aplicación Web
-
 Aplicación: De Rabona (Resultados y seguimiento de partidos de fútbol en tiempo real).
 
 # Definición del Dominio
