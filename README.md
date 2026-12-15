@@ -15,3 +15,4 @@ Seguridad y Control de Acceso: Autenticación basada en JWT almacenados en cooki
 
 Monitoreo y Observabilidad: Instrumentación de métricas HTTP (tasa de peticiones y latencias) mediante middleware propio en Go expuesto hacia Prometheus y visualizado en Grafana.
 
+Nota sobre Credenciales y Entorno de Prueba: Las credenciales por defecto incluidas en el código y en la configuración de servicios (conexión a la base de datos local, clave de respaldo para la firma JWT y usuario administrador inicial admin / admin123) se mantienen visibles de forma intencional para facilitar la evaluación académica y permitir que cualquier persona pueda clonar y levantar el proyecto de manera directa sin configuraciones previas. Se trata exclusivamente de valores ficticios de desarrollo aislados en localhost (sin reutilización de claves personales), y la aplicación admite su sobrescritura mediante variables de entorno (DATABASE_URL, JWT_SECRET) para escenarios de despliegue productivo.
