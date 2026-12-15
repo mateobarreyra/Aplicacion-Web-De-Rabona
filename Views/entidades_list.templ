@@ -18,14 +18,14 @@ func nombreEquipo(equipos []DataBase.Equipo, id int32) string {
 // 1. LISTA DE LIGAS (Panel Admin)
 templ LigaList(ligas []DataBase.Liga) {
 	<div id="lista-ligas">
-		<figure>
-			<table>
+		<div class="table-responsive">
+			<table class="data-table">
 				<thead>
 					<tr>
-						<th>ID</th>
+						<th class="col-id">ID</th>
 						<th>Nombre</th>
 						<th>País</th>
-						<th>Acción</th>
+						<th class="col-accion">Acción</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -36,13 +36,13 @@ templ LigaList(ligas []DataBase.Liga) {
 					}
 					for _, l := range ligas {
 						<tr>
-							<td>{ fmt.Sprintf("%d", l.ID) }</td>
+							<td class="col-id"><span class="id-badge">#{ fmt.Sprintf("%d", l.ID) }</span></td>
 							<td><strong>{ l.Nombre }</strong></td>
-							<td>{ l.Pais }</td>
-							<td>
+							<td><span class="muted-text">{ l.Pais }</span></td>
+							<td class="col-accion">
 								<button
 									type="button"
-									class="secondary outline"
+									class="btn-danger-soft"
 									hx-delete={ fmt.Sprintf("/ligas/%d", l.ID) }
 									hx-target="closest tr"
 									hx-swap="outerHTML"
@@ -55,7 +55,7 @@ templ LigaList(ligas []DataBase.Liga) {
 					}
 				</tbody>
 			</table>
-		</figure>
+		</div>
 	</div>
 }
 
@@ -75,13 +75,13 @@ templ LigaListConOOB(ligas []DataBase.Liga) {
 // 2. LISTA DE EQUIPOS (Panel Admin)
 templ EquipoList(equipos []DataBase.Equipo) {
 	<div id="lista-equipos">
-		<figure>
-			<table>
+		<div class="table-responsive">
+			<table class="data-table">
 				<thead>
 					<tr>
-						<th>ID</th>
+						<th class="col-id">ID</th>
 						<th>Nombre del Club</th>
-						<th>Acción</th>
+						<th class="col-accion">Acción</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -92,12 +92,12 @@ templ EquipoList(equipos []DataBase.Equipo) {
 					}
 					for _, eq := range equipos {
 						<tr>
-							<td>{ fmt.Sprintf("%d", eq.ID) }</td>
+							<td class="col-id"><span class="id-badge">#{ fmt.Sprintf("%d", eq.ID) }</span></td>
 							<td><strong>{ eq.Nombre }</strong></td>
-							<td>
+							<td class="col-accion">
 								<button
 									type="button"
-									class="secondary outline"
+									class="btn-danger-soft"
 									hx-delete={ fmt.Sprintf("/equipos/%d", eq.ID) }
 									hx-target="closest tr"
 									hx-swap="outerHTML"
@@ -110,7 +110,7 @@ templ EquipoList(equipos []DataBase.Equipo) {
 					}
 				</tbody>
 			</table>
-		</figure>
+		</div>
 	</div>
 }
 
@@ -130,13 +130,13 @@ templ EquipoListConOOB(equipos []DataBase.Equipo) {
 // 3. LISTA DE PARTIDOS (Panel Admin)
 templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
 	<div id="lista-partidos">
-		<figure>
-			<table>
+		<div class="table-responsive">
+			<table class="data-table match-table">
 				<thead>
 					<tr>
 						<th>Partido y Resultado</th>
 						<th>Estado</th>
-						<th>Acción</th>
+						<th class="col-accion">Acción</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -148,15 +148,21 @@ templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
 					for _, p := range partidos {
 						<tr>
 							<td>
-								<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
-								{ fmt.Sprintf(" %d - %d ", p.GolesLocal.Int32, p.GolesVisitante.Int32) }
-								<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+								<div class="match-inline">
+									<span class="team-name">{ nombreEquipo(equipos, p.EquipoLocalID) }</span>
+									<span class="score-pill">{ fmt.Sprintf("%d - %d", p.GolesLocal.Int32, p.GolesVisitante.Int32) }</span>
+									<span class="team-name">{ nombreEquipo(equipos, p.EquipoVisitanteID) }</span>
+								</div>
 							</td>
-							<td><mark>{ p.Estado.String }</mark></td>
 							<td>
+								<span class={ "status-badge", templ.KV("status-done", p.Estado.String == "finalizado") }>
+									{ p.Estado.String }
+								</span>
+							</td>
+							<td class="col-accion">
 								<button
 									type="button"
-									class="secondary outline"
+									class="btn-danger-soft"
 									hx-delete={ fmt.Sprintf("/partidos/%d", p.ID) }
 									hx-target="closest tr"
 									hx-swap="outerHTML"
@@ -169,7 +175,7 @@ templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
 					}
 				</tbody>
 			</table>
-		</figure>
+		</div>
 	</div>
 }
 
@@ -212,11 +218,11 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 			class="selector-liga-form"
 		>
 			@SelectLigaFiltro(ligas, ligaSeleccionada, false)
-			<button type="submit" class="contrast">Ver Tabla</button>
+			<button type="submit" class="btn-dark">Ver Tabla</button>
 		</form>
 
-		<figure>
-			<table class="tabla-posiciones">
+		<div class="table-responsive">
+			<table class="data-table tabla-posiciones">
 				<thead>
 					<tr>
 						<th class="col-pos">#</th>
@@ -259,7 +265,7 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 								<td class="col-accion">
 									<button
 										type="button"
-										class="secondary outline"
+										class="btn-danger-soft"
 										title="Quitar de la liga"
 										hx-delete={ fmt.Sprintf("/tabla/%d/%d", pos.LigaID, pos.EquipoID) }
 										hx-target="closest tr"
@@ -274,7 +280,7 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 					}
 				</tbody>
 			</table>
-		</figure>
+		</div>
 	</div>
 }
 
@@ -283,13 +289,13 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 // =========================================================================
 
 templ PublicPartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
-	<figure>
-		<table>
+	<div class="table-responsive">
+		<table class="data-table match-table">
 			<thead>
 				<tr>
 					<th>Encuentro</th>
-					<th>Resultado</th>
-					<th>Estado</th>
+					<th class="col-center">Resultado</th>
+					<th class="col-right">Estado</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -301,19 +307,25 @@ templ PublicPartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) 
 				for _, p := range partidos {
 					<tr>
 						<td>
-							<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
-							{ " vs " }
-							<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+							<div class="match-teams">
+								<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
+								<span class="vs-divider">vs</span>
+								<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+							</div>
 						</td>
-						<td>
-							<strong>{ fmt.Sprintf("%d - %d", p.GolesLocal.Int32, p.GolesVisitante.Int32) }</strong>
+						<td class="col-center">
+							<span class="score-pill">{ fmt.Sprintf("%d - %d", p.GolesLocal.Int32, p.GolesVisitante.Int32) }</span>
 						</td>
-						<td><mark>{ p.Estado.String }</mark></td>
+						<td class="col-right">
+							<span class={ "status-badge", templ.KV("status-done", p.Estado.String == "finalizado") }>
+								{ p.Estado.String }
+							</span>
+						</td>
 					</tr>
 				}
 			</tbody>
 		</table>
-	</figure>
+	</div>
 }
 
 templ PublicTablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
@@ -334,11 +346,11 @@ templ PublicTablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 					</option>
 				}
 			</select>
-			<button type="submit" class="contrast">Ver Tabla</button>
+			<button type="submit" class="btn-dark">Ver Tabla</button>
 		</form>
 
-		<figure>
-			<table class="tabla-posiciones">
+		<div class="table-responsive">
+			<table class="data-table tabla-posiciones">
 				<thead>
 					<tr>
 						<th class="col-pos">#</th>
@@ -382,6 +394,6 @@ templ PublicTablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 					}
 				</tbody>
 			</table>
-		</figure>
+		</div>
 	</div>
 }

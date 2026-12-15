@@ -14,17 +14,22 @@ templ LigaForm() {
 		hx-target="#lista-ligas"
 		hx-swap="outerHTML"
 		hx-on::after-request="if(event.detail.successful) this.reset()"
+		class="modern-form"
 	>
 		<fieldset>
-			<legend><strong>Crear Nueva Liga</strong></legend>
+			<legend>Crear Nueva Liga</legend>
 
-			<label for="nombre_liga">Nombre de la Liga:</label>
-			<input type="text" id="nombre_liga" name="nombre" placeholder="Ej. Liga Profesional" required/>
+			<div class="form-group">
+				<label for="nombre_liga">Nombre de la Liga</label>
+				<input type="text" id="nombre_liga" name="nombre" placeholder="Ej. Liga Profesional" required/>
+			</div>
 
-			<label for="pais_liga">País:</label>
-			<input type="text" id="pais_liga" name="pais" placeholder="Ej. Argentina" required/>
+			<div class="form-group">
+				<label for="pais_liga">País</label>
+				<input type="text" id="pais_liga" name="pais" placeholder="Ej. Argentina" required/>
+			</div>
 
-			<button type="submit">Guardar Liga</button>
+			<button type="submit" class="btn-yellow full-width">Guardar Liga</button>
 		</fieldset>
 	</form>
 }
@@ -38,14 +43,17 @@ templ EquipoForm() {
 		hx-target="#lista-equipos"
 		hx-swap="outerHTML"
 		hx-on::after-request="if(event.detail.successful) this.reset()"
+		class="modern-form"
 	>
 		<fieldset>
-			<legend><strong>Registrar Nuevo Equipo</strong></legend>
+			<legend>Registrar Nuevo Equipo</legend>
 
-			<label for="nombre_equipo">Nombre del Equipo:</label>
-			<input type="text" id="nombre_equipo" name="nombre" placeholder="Ej. Boca Juniors" required/>
+			<div class="form-group">
+				<label for="nombre_equipo">Nombre del Equipo</label>
+				<input type="text" id="nombre_equipo" name="nombre" placeholder="Ej. Boca Juniors" required/>
+			</div>
 
-			<button type="submit">Guardar Equipo</button>
+			<button type="submit" class="btn-yellow full-width">Guardar Equipo</button>
 		</fieldset>
 	</form>
 }
@@ -59,42 +67,47 @@ templ PartidoForm(ligas []DataBase.Liga, equipos []DataBase.Equipo) {
 		hx-target="#lista-partidos"
 		hx-swap="outerHTML"
 		hx-on::after-request="if(event.detail.successful) this.reset()"
+		class="modern-form"
 	>
 		<fieldset>
-			<legend><strong>Cargar Partido o Resultado</strong></legend>
+			<legend>Cargar Partido o Resultado</legend>
 
-			<label for="liga_partido">Liga:</label>
-			@SelectLigaPartido(ligas, false)
+			<div class="form-group">
+				<label for="liga_partido">Liga</label>
+				@SelectLigaPartido(ligas, false)
+			</div>
 
-			<div class="grid">
-				<div>
-					<label for="equipo_local_id">Equipo Local:</label>
+			<div class="form-row-2">
+				<div class="form-group">
+					<label for="equipo_local_id">Equipo Local</label>
 					@SelectEquipoLocal(equipos, false)
 				</div>
-				<div>
-					<label for="goles_local">Goles Local:</label>
+				<div class="form-group">
+					<label for="goles_local">Goles Local</label>
 					<input type="number" id="goles_local" name="goles_local" min="0" value="0" required/>
 				</div>
 			</div>
 
-			<div class="grid">
-				<div>
-					<label for="equipo_visitante_id">Equipo Visitante:</label>
+			<div class="form-row-2">
+				<div class="form-group">
+					<label for="equipo_visitante_id">Equipo Visitante</label>
 					@SelectEquipoVisitante(equipos, false)
 				</div>
-				<div>
-					<label for="goles_visitante">Goles Visitante:</label>
+				<div class="form-group">
+					<label for="goles_visitante">Goles Visitante</label>
 					<input type="number" id="goles_visitante" name="goles_visitante" min="0" value="0" required/>
 				</div>
 			</div>
 
-			<label for="estado">Estado del Partido:</label>
-			<select id="estado" name="estado" required>
-				<option value="pendiente">Pendiente</option>
-				<option value="finalizado">Finalizado</option>
-			</select>
+			<div class="form-group">
+				<label for="estado">Estado del Partido</label>
+				<select id="estado" name="estado" required>
+					<option value="pendiente">Pendiente</option>
+					<option value="finalizado">Finalizado</option>
+				</select>
+			</div>
 
-			<button type="submit">Guardar Partido</button>
+			<button type="submit" class="btn-yellow full-width">Guardar Partido</button>
 		</fieldset>
 	</form>
 }
@@ -108,22 +121,24 @@ templ TablaForm(ligas []DataBase.Liga, equipos []DataBase.Equipo) {
 		hx-target="#lista-tabla"
 		hx-swap="outerHTML"
 		hx-on::after-request="if(event.detail.successful) this.reset()"
+		class="modern-form inline-inscripcion-form"
 	>
 		<fieldset>
-			<legend><strong>Inscribir Equipo en Liga</strong></legend>
+			<legend>Inscribir Equipo en Liga</legend>
 
-			<div class="grid">
-				<div>
-					<label for="liga_tabla">Liga:</label>
+			<div class="form-row-3">
+				<div class="form-group">
+					<label for="liga_tabla">Liga</label>
 					@SelectLigaTabla(ligas, false)
 				</div>
-				<div>
-					<label for="equipo_tabla">Equipo:</label>
+				<div class="form-group">
+					<label for="equipo_tabla">Equipo</label>
 					@SelectEquipoTabla(equipos, false)
 				</div>
+				<div class="form-group form-group-btn">
+					<button type="submit" class="btn-yellow full-width">Inscribir en Liga</button>
+				</div>
 			</div>
-
-			<button type="submit">Inscribir en Liga</button>
 		</fieldset>
 	</form>
 }
@@ -238,9 +253,9 @@ templ AlertaErrorPartidos(errorMsg string, oob bool) {
 		}
 	>
 		if errorMsg != "" {
-			<p role="alert" style="background: #fdecea; color: #b71c1c; border-left: 4px solid #b71c1c; padding: 0.75rem 1rem; border-radius: 4px;">
+			<div role="alert" class="alert-error">
 				{ errorMsg }
-			</p>
+			</div>
 		}
 	</div>
 }

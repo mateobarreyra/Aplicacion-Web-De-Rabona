@@ -38,30 +38,30 @@ func LoginPage(errorMsg string) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section style=\"max-width: 440px; margin: 3rem auto;\"><article><header><strong>🔐 Iniciar Sesión — Administrador</strong></header>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"auth-wrapper\"><article class=\"auth-card\"><div class=\"auth-header\"><div class=\"promo-icon-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"></rect> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path></svg></div><span class=\"sidebar-eyebrow\">ACCESO RESTRINGIDO</span><h1>Iniciar Sesión</h1><p>Ingresá tus credenciales para administrar ligas, equipos y resultados.</p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if errorMsg != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p role=\"alert\" style=\"background: #fdecea; color: #b71c1c; border-left: 4px solid #b71c1c; padding: 0.75rem 1rem; border-radius: 4px;\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div role=\"alert\" class=\"alert-error\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var3 string
 				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(errorMsg)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `Views/auth.templ`, Line: 13, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `Views/auth.templ`, Line: 21, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form action=\"/login\" method=\"POST\"><label for=\"username\">Usuario:</label> <input type=\"text\" id=\"username\" name=\"username\" placeholder=\"Ej. admin\" required autofocus> <label for=\"password\">Contraseña:</label> <input type=\"password\" id=\"password\" name=\"password\" placeholder=\"••••••••\" required> <button type=\"submit\" style=\"width: 100%;\">Ingresar al Panel</button></form><footer><small><a href=\"/\">← Volver a la vista pública</a></small></footer></article></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form action=\"/login\" method=\"POST\" class=\"modern-form\"><div class=\"form-group\"><label for=\"username\">Usuario</label> <input type=\"text\" id=\"username\" name=\"username\" placeholder=\"Ej. admin\" required autofocus></div><div class=\"form-group\"><label for=\"password\">Contraseña</label> <input type=\"password\" id=\"password\" name=\"password\" placeholder=\"••••••••\" required></div><button type=\"submit\" class=\"btn-yellow full-width btn-lg\">Ingresar al Panel</button></form><div class=\"auth-footer\"><a href=\"/\" class=\"back-link\">← Volver a la vista pública</a></div></article></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -1,58 +1,150 @@
 package Views
 
-import "DeRabona/DataBase"
+import (
+	"fmt"
+	"DeRabona/DataBase"
+)
 
 // Estructura base de la página (HTML, HEAD, BODY)
 templ Layout(title string, enPanelAdmin bool, username string) {
 	<!DOCTYPE html>
-	<html lang="es" data-theme="light" style="scroll-behavior: smooth;">
+	<html lang="es">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>{ title }</title>
-			<!-- Pico.css para el estilo base -->
-			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"/>
-			<!-- Tu hoja de estilos personalizada -->
+			<!-- Tipografía moderna similar a la referencia -->
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+			<!-- Hoja de estilos personalizada -->
 			<link rel="stylesheet" href="/static/styles.css"/>
 			<!-- HTMX para interactividad sin recarga de página -->
 			<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
 		</head>
 		<body>
-			<!-- ÍNDICE DE NAVEGACIÓN FIJO ARRIBA -->
-			<div class="navbar-sticky">
-				<nav class="container">
-					<ul>
-						<li><a href="/" style="text-decoration: none; color: inherit;"><strong>⚽ De Rabona</strong></a></li>
-					</ul>
-					<ul>
+			<div class="app-shell">
+				<!-- RAIL IZQUIERDO DE ICONOS -->
+				<aside class="icon-rail" aria-label="Accesos rápidos">
+					<a href="/" class="rail-menu-btn" title="Inicio">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+							<line x1="4" y1="7" x2="20" y2="7"></line>
+							<line x1="4" y1="12" x2="20" y2="12"></line>
+							<line x1="4" y1="17" x2="20" y2="17"></line>
+						</svg>
+					</a>
+
+					<div class="rail-icons">
 						if enPanelAdmin {
-							<li><a href="#seccion-ligas">Ligas</a></li>
-							<li><a href="#seccion-equipos">Equipos</a></li>
-							<li><a href="#seccion-partidos">Partidos</a></li>
-							<li><a href="#seccion-tabla">Posiciones</a></li>
-							<li><a href="/">Vista Pública</a></li>
-							<li>
-								<form action="/logout" method="POST" style="margin: 0;">
-									<button type="submit" class="secondary outline" style="padding: 0.35rem 0.75rem;">
-										Salir ({ username })
-									</button>
-								</form>
-							</li>
+							<a href="#seccion-ligas" class="rail-item" title="Ligas">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+									<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+									<path d="M4 22h16"></path>
+									<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+									<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+									<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+								</svg>
+							</a>
+							<a href="#seccion-equipos" class="rail-item" title="Equipos">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+								</svg>
+							</a>
+							<a href="#seccion-partidos" class="rail-item active" title="Partidos">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"></polygon>
+								</svg>
+							</a>
+							<a href="#seccion-tabla" class="rail-item" title="Tabla de Posiciones">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<line x1="8" y1="6" x2="21" y2="6"></line>
+									<line x1="8" y1="12" x2="21" y2="12"></line>
+									<line x1="8" y1="18" x2="21" y2="18"></line>
+									<line x1="3" y1="6" x2="3.01" y2="6"></line>
+									<line x1="3" y1="12" x2="3.01" y2="12"></line>
+									<line x1="3" y1="18" x2="3.01" y2="18"></line>
+								</svg>
+							</a>
 						} else {
-							<li><a href="#seccion-partidos-hoy">Partidos</a></li>
-							<li><a href="#seccion-tabla-publica">Posiciones</a></li>
+							<a href="#seccion-partidos-hoy" class="rail-item active" title="Fútbol - Partidos">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"></polygon>
+								</svg>
+							</a>
+							<a href="#seccion-tabla-publica" class="rail-item" title="Posiciones">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+									<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+									<path d="M4 22h16"></path>
+									<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+								</svg>
+							</a>
+							<a href="/login" class="rail-item" title="Panel Administrador">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+									<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+								</svg>
+							</a>
 						}
-					</ul>
-				</nav>
+					</div>
+				</aside>
+
+				<!-- CONTENEDOR PRINCIPAL (TOPBAR + CONTENIDO) -->
+				<div class="app-main-wrapper">
+					<!-- BARRA SUPERIOR (TOPBAR) -->
+					<header class="topbar">
+						<div class="topbar-left">
+							<a href="/" class="brand-logo">
+								<span class="brand-mark">De</span><span class="brand-accent">Rabona</span>
+							</a>
+						</div>
+
+						<nav class="topbar-nav" aria-label="Navegación principal">
+							if enPanelAdmin {
+								<a href="#seccion-ligas" class="nav-tab">Ligas</a>
+								<a href="#seccion-equipos" class="nav-tab">Equipos</a>
+								<a href="#seccion-partidos" class="nav-tab active">Partidos</a>
+								<a href="#seccion-tabla" class="nav-tab">Posiciones</a>
+								<a href="/" class="nav-tab">Vista Pública</a>
+							} else {
+								<a href="#seccion-partidos-hoy" class="nav-tab active">Partidos</a>
+								<a href="#seccion-tabla-publica" class="nav-tab">Posiciones</a>
+							}
+						</nav>
+
+						<div class="topbar-right">
+							<span class="status-chip">
+								<span class="status-dot"></span>
+								if enPanelAdmin {
+									Admin: { username }
+								} else {
+									En vivo
+								}
+							</span>
+
+							if enPanelAdmin {
+								<form action="/logout" method="POST" class="logout-form">
+									<button type="submit" class="btn-yellow">Salir</button>
+								</form>
+							} else {
+								<a href="/login" class="btn-yellow">Login</a>
+							}
+						</div>
+					</header>
+
+					<!-- ÁREA DE CONTENIDO -->
+					<main class="page-content">
+						{ children... }
+					</main>
+
+					<footer class="app-footer">
+						<span>De Rabona · Gestión Deportiva y Resultados en Tiempo Real</span>
+					</footer>
+				</div>
 			</div>
-
-			<main class="container">
-				{ children... }
-			</main>
-
-			<footer class="container" style="text-align: center; padding: 2rem 0;">
-				<small>⚽ De Rabona</small>
-			</footer>
 		</body>
 	</html>
 }
@@ -60,78 +152,299 @@ templ Layout(title string, enPanelAdmin bool, username string) {
 // 1. PÁGINA PRINCIPAL PÚBLICA (Partidos del día y Tablas de Posiciones)
 templ PublicPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32) {
 	@Layout("De Rabona - Partidos y Posiciones", false, "") {
-		<div class="hero-banner">
-			<h1>⚽ De Rabona</h1>
-			<p>
-				Resultados de la jornada y tablas de posiciones actualizadas al instante.
-			</p>
+		<div class="dashboard-layout">
+			<!-- SIDEBAR SECUNDARIO -->
+			<aside class="secondary-sidebar">
+				<div class="sidebar-block">
+					<span class="sidebar-eyebrow">RESUMEN GENERAL</span>
+					<h3 class="sidebar-title">Fútbol <span class="text-muted-light">Hoy</span></h3>
+					<div class="mini-kpi-grid">
+						<div class="mini-kpi-card">
+							<span class="mini-kpi-value">{ fmt.Sprintf("%d", len(partidos)) }</span>
+							<span class="mini-kpi-label">Partidos</span>
+						</div>
+						<div class="mini-kpi-card">
+							<span class="mini-kpi-value">{ fmt.Sprintf("%d", len(ligas)) }</span>
+							<span class="mini-kpi-label">Ligas</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="sidebar-block">
+					<div class="sidebar-section-header">
+						<span>LIGAS ACTIVAS</span>
+						<span class="count-badge">{ fmt.Sprintf("%d", len(ligas)) }</span>
+					</div>
+					<ul class="sidebar-list">
+						if len(ligas) == 0 {
+							<li class="sidebar-empty">Sin ligas cargadas</li>
+						}
+						for _, l := range ligas {
+							<li>
+								<a
+									href={ templ.SafeURL(fmt.Sprintf("/?liga_id=%d#seccion-tabla-publica", l.ID)) }
+									class={ "sidebar-list-link", templ.KV("active", l.ID == ligaSeleccionada) }
+								>
+									<span class="league-dot"></span>
+									<span class="sidebar-link-text">{ l.Nombre }</span>
+									<span class="sidebar-link-meta">{ l.Pais }</span>
+								</a>
+							</li>
+						}
+					</ul>
+				</div>
+
+				<div class="sidebar-block">
+					<div class="sidebar-section-header">
+						<span>CLUBES</span>
+						<span class="count-badge">{ fmt.Sprintf("%d", len(equipos)) }</span>
+					</div>
+					<ul class="sidebar-list compact">
+						if len(equipos) == 0 {
+							<li class="sidebar-empty">Sin clubes cargados</li>
+						}
+						for i, eq := range equipos {
+							if i < 6 {
+								<li class="sidebar-club-item">
+									<span class="club-avatar">{ string([]rune(eq.Nombre)[0]) }</span>
+									<span class="sidebar-link-text">{ eq.Nombre }</span>
+								</li>
+							}
+						}
+					</ul>
+				</div>
+			</aside>
+
+			<!-- COLUMNA CENTRAL -->
+			<div class="center-column">
+				<!-- HERO BANNER ESTILO REFERENCIA -->
+				<div class="hero-card">
+					<div class="hero-overlay"></div>
+					<div class="hero-content">
+						<div class="hero-top-row">
+							<span class="hero-pill-live">● JORNADA EN CURSO</span>
+							<span class="hero-meta-stat">{ fmt.Sprintf("%d Partidos · %d Equipos", len(partidos), len(equipos)) }</span>
+						</div>
+						<div class="hero-bottom-row">
+							<span class="hero-eyebrow">TEMPORADA OFICIAL</span>
+							<h1>De Rabona</h1>
+							<p>Resultados de la jornada y tablas de posiciones actualizadas al instante.</p>
+							<div class="hero-actions">
+								<a href="#seccion-partidos-hoy" class="hero-chip-btn primary">Ver Partidos</a>
+								<a href="#seccion-tabla-publica" class="hero-chip-btn">Posiciones</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- SECCIÓN PARTIDOS -->
+				<section id="seccion-partidos-hoy" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Partidos</strong> <span>del Día</span></h2>
+							<div class="card-subtabs">
+								<span class="subtab active">Todos los encuentros</span>
+							</div>
+						</div>
+						<span class="header-counter">{ fmt.Sprintf("%d registrados", len(partidos)) }</span>
+					</div>
+					<div class="card-body">
+						@PublicPartidoList(partidos, equipos)
+					</div>
+				</section>
+
+				<!-- SECCIÓN TABLA DE POSICIONES -->
+				<section id="seccion-tabla-publica" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Tabla</strong> <span>de Posiciones</span></h2>
+							<div class="card-subtabs">
+								<span class="subtab active">Clasificación general</span>
+							</div>
+						</div>
+					</div>
+					<div class="card-body">
+						@PublicTablaList(ligas, tabla, ligaSeleccionada)
+					</div>
+				</section>
+			</div>
+
+			<!-- COLUMNA DERECHA (WIDGETS ESTILO REFERENCIA) -->
+			<aside class="right-rail">
+				<div class="promo-card">
+					<div class="promo-icon-badge">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+							<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+							<path d="M4 22h16"></path>
+							<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+						</svg>
+					</div>
+					<span class="promo-eyebrow">Centro de Gestión</span>
+					<h3>Panel Admin</h3>
+					<p>Administrá ligas, cargá resultados en vivo y actualizá las tablas de posiciones sin recargar.</p>
+					<a href="/login" class="btn-yellow full-width">Ingresar al Panel</a>
+				</div>
+
+				<div class="widget-card">
+					<div class="widget-header">
+						<span class="sidebar-eyebrow">DESTACADO</span>
+						<h4>Resumen <span>Torneos</span></h4>
+					</div>
+					<div class="widget-stats-list">
+						<div class="widget-stat-row">
+							<span>Ligas activas</span>
+							<strong>{ fmt.Sprintf("%d", len(ligas)) }</strong>
+						</div>
+						<div class="widget-stat-row">
+							<span>Equipos inscriptos</span>
+							<strong>{ fmt.Sprintf("%d", len(equipos)) }</strong>
+						</div>
+						<div class="widget-stat-row">
+							<span>Partidos cargados</span>
+							<strong>{ fmt.Sprintf("%d", len(partidos)) }</strong>
+						</div>
+					</div>
+				</div>
+			</aside>
 		</div>
-
-		<section id="seccion-partidos-hoy">
-			<article>
-				<header><strong>📅 Partidos del Día</strong></header>
-				@PublicPartidoList(partidos, equipos)
-			</article>
-		</section>
-
-		<section id="seccion-tabla-publica">
-			<article>
-				<header><strong>🏆 Tabla de Posiciones</strong></header>
-				@PublicTablaList(ligas, tabla, ligaSeleccionada)
-			</article>
-		</section>
 	}
 }
 
 // 2. PANEL DE ADMINISTRACIÓN (Acceso exclusivo tras login como admin)
 templ AdminPage(username string, ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []DataBase.Partido, tabla []DataBase.GetTablaPorLigaRow, ligaSeleccionada int32, errorMsg string) {
 	@Layout("De Rabona - Panel de Administración", true, username) {
-		<div class="hero-banner">
-			<h1>⚙️ Panel de Administración</h1>
-			<p>
-				Sesión iniciada como <strong>{ username }</strong>. Aquí podrás crear y actualizar ligas, equipos y partidos de fútbol al instante.
-			</p>
+		<div class="dashboard-layout admin-layout">
+			<!-- SIDEBAR SECUNDARIO ADMIN -->
+			<aside class="secondary-sidebar">
+				<div class="sidebar-block">
+					<span class="sidebar-eyebrow">ADMINISTRACIÓN</span>
+					<h3 class="sidebar-title">Panel <span class="text-muted-light">Control</span></h3>
+					<div class="mini-kpi-grid">
+						<div class="mini-kpi-card">
+							<span class="mini-kpi-value">{ fmt.Sprintf("%d", len(ligas)) }</span>
+							<span class="mini-kpi-label">Ligas</span>
+						</div>
+						<div class="mini-kpi-card">
+							<span class="mini-kpi-value">{ fmt.Sprintf("%d", len(equipos)) }</span>
+							<span class="mini-kpi-label">Equipos</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="sidebar-block">
+					<div class="sidebar-section-header">
+						<span>MÓDULOS</span>
+					</div>
+					<ul class="sidebar-list">
+						<li>
+							<a href="#seccion-ligas" class="sidebar-list-link">
+								<span class="league-dot"></span>
+								<span class="sidebar-link-text">Ligas y Competiciones</span>
+								<span class="sidebar-link-meta">{ fmt.Sprintf("%d", len(ligas)) }</span>
+							</a>
+						</li>
+						<li>
+							<a href="#seccion-equipos" class="sidebar-list-link">
+								<span class="league-dot"></span>
+								<span class="sidebar-link-text">Equipos</span>
+								<span class="sidebar-link-meta">{ fmt.Sprintf("%d", len(equipos)) }</span>
+							</a>
+						</li>
+						<li>
+							<a href="#seccion-partidos" class="sidebar-list-link active">
+								<span class="league-dot"></span>
+								<span class="sidebar-link-text">Partidos y Resultados</span>
+								<span class="sidebar-link-meta">{ fmt.Sprintf("%d", len(partidos)) }</span>
+							</a>
+						</li>
+						<li>
+							<a href="#seccion-tabla" class="sidebar-list-link">
+								<span class="league-dot"></span>
+								<span class="sidebar-link-text">Tabla de Posiciones</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</aside>
+
+			<!-- COLUMNA CENTRAL ADMIN -->
+			<div class="center-column admin-center">
+				<div class="hero-card hero-compact">
+					<div class="hero-overlay"></div>
+					<div class="hero-content">
+						<div class="hero-top-row">
+							<span class="hero-pill-live">● SESIÓN ACTIVA: { username }</span>
+						</div>
+						<div class="hero-bottom-row">
+							<span class="hero-eyebrow">GESTIÓN DEPORTIVA</span>
+							<h1>Panel de Administración</h1>
+							<p>Creá y actualizá ligas, equipos, partidos y tablas de posiciones en tiempo real con HTMX.</p>
+						</div>
+					</div>
+				</div>
+
+				<section id="seccion-ligas" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Ligas</strong> <span>y Competiciones</span></h2>
+						</div>
+						<span class="header-counter">{ fmt.Sprintf("%d ligas", len(ligas)) }</span>
+					</div>
+					<div class="card-body">
+						<div class="admin-split-grid">
+							<div class="form-panel">@LigaForm()</div>
+							<div class="list-panel">@LigaList(ligas)</div>
+						</div>
+					</div>
+				</section>
+
+				<section id="seccion-equipos" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Equipos</strong> <span>Registrados</span></h2>
+						</div>
+						<span class="header-counter">{ fmt.Sprintf("%d clubes", len(equipos)) }</span>
+					</div>
+					<div class="card-body">
+						<div class="admin-split-grid">
+							<div class="form-panel">@EquipoForm()</div>
+							<div class="list-panel">@EquipoList(equipos)</div>
+						</div>
+					</div>
+				</section>
+
+				<section id="seccion-partidos" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Partidos</strong> <span>y Resultados</span></h2>
+						</div>
+						<span class="header-counter">{ fmt.Sprintf("%d partidos", len(partidos)) }</span>
+					</div>
+					<div class="card-body">
+						@AlertaErrorPartidos(errorMsg, false)
+						<div class="admin-split-grid">
+							<div class="form-panel">@PartidoForm(ligas, equipos)</div>
+							<div class="list-panel">@PartidoList(partidos, equipos)</div>
+						</div>
+					</div>
+				</section>
+
+				<section id="seccion-tabla" class="surface-card">
+					<div class="card-header-bar">
+						<div>
+							<h2 class="card-title"><strong>Tabla</strong> <span>de Posiciones</span></h2>
+						</div>
+					</div>
+					<div class="card-body">
+						<div class="inscripcion-box">
+							@TablaForm(ligas, equipos)
+						</div>
+						<hr class="section-divider"/>
+						@TablaList(ligas, tabla, ligaSeleccionada)
+					</div>
+				</section>
+			</div>
 		</div>
-
-		<section id="seccion-ligas">
-			<article>
-				<header><strong>Ligas y Competiciones</strong></header>
-				<div class="grid">
-					<div>@LigaForm()</div>
-					<div>@LigaList(ligas)</div>
-				</div>
-			</article>
-		</section>
-
-		<section id="seccion-equipos">
-			<article>
-				<header><strong>Equipos</strong></header>
-				<div class="grid">
-					<div>@EquipoForm()</div>
-					<div>@EquipoList(equipos)</div>
-				</div>
-			</article>
-		</section>
-
-		<section id="seccion-partidos">
-			<article>
-				<header><strong>Partidos y Resultados</strong></header>
-				@AlertaErrorPartidos(errorMsg, false)
-				<div class="grid">
-					<div>@PartidoForm(ligas, equipos)</div>
-					<div>@PartidoList(partidos, equipos)</div>
-				</div>
-			</article>
-		</section>
-
-		<!-- SECCIÓN TABLA A LO ANCHO -->
-		<section id="seccion-tabla">
-			<article>
-				<header><strong>Tabla de Posiciones</strong></header>
-				@TablaForm(ligas, equipos)
-				<hr/>
-				@TablaList(ligas, tabla, ligaSeleccionada)
-			</article>
-		</section>
 	}
 }
