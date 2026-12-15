@@ -36,8 +36,37 @@ Para evitar la explosión de series temporales en Prometheus al recibir parámet
 Sin código adicional, el cliente oficial (prometheus/client_golang) exporta automáticamente métricas de infraestructura y ejecución:
 
 go_goroutines: Cantidad de goroutines activas concurrentemente.
-
 go_memstats_alloc_bytes: Memoria heap asignada en tiempo real.
-
 process_cpu_seconds_total: Tiempo de CPU consumido por el proceso.
+
+## Cómo probar las funcionalidades
+1. Levantar los servicios de monitoreo y la aplicación
+Desde la raíz del proyecto, iniciar los contenedores de Prometheus y Grafana y luego ejecutar el servidor Go:
+
+docker compose up -d   # Levanta Prometheus (:9090) y Grafana (:3000)
+make run-app           # Inicia De Rabona en http://localhost:8080
+
+2. Verificar la exposición de métricas en Go
+Endpoint /metrics (http://localhost:8080/metrics): Tras navegar por / y /admin, comprobar que se exportan tanto las métricas HTTP personalizadas (http_requests_total y http_request_duration_seconds) como las métricas nativas del runtime (go_goroutines, go_memstats_alloc_bytes, process_cpu_seconds_total).
+
+Baja cardinalidad: Verificar en el texto expuesto que las rutas con parámetros dinámicos aparecen agrupadas por plantilla (por ejemplo, path="/equipos/{id}" y path="/static/*"), sin incluir el propio tráfico de /metrics.
+
+3. Comprobar la recolección en Prometheus
+Expression Browser (http://localhost:9090): Ingresar a Status → Target health y verificar que el target de-rabona-app (host.docker.internal:8080) figura en estado UP, indicando que Prometheus recolecta las métricas cada 15 segundos.
+
+4. Visualizar métricas en tiempo real en Grafana
+Acceso y fuente de datos (http://localhost:3000): Iniciar sesión con admin / admin y vincular Prometheus usando la URL interna http://prometheus:9090.
+
+Consultas PromQL del dashboard (Marco RED + Runtime):
+
+Requests por segundo (Rate): sum(rate(http_requests_total[5m])) by (method, path)
+
+Errores HTTP 4xx/5xx (Errors): sum(rate(http_requests_total{status=~"4..|5.."}[5m])) or vector(0)
+
+Latencia P95 (Duration): histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+
+Goroutines activas: go_goroutines
+
+
+
 
