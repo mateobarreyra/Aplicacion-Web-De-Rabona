@@ -43,8 +43,10 @@ process_cpu_seconds_total: Tiempo de CPU consumido por el proceso.
 1. Levantar los servicios de monitoreo y la aplicación
 Desde la raíz del proyecto, iniciar los contenedores de Prometheus y Grafana y luego ejecutar el servidor Go:
 
+```bash
 docker compose up -d   # Levanta Prometheus (:9090) y Grafana (:3000)
 make run-app           # Inicia De Rabona en http://localhost:8080
+```
 
 2. Verificar la exposición de métricas en Go
 Endpoint /metrics (http://localhost:8080/metrics): Tras navegar por / y /admin, comprobar que se exportan tanto las métricas HTTP personalizadas (http_requests_total y http_request_duration_seconds) como las métricas nativas del runtime (go_goroutines, go_memstats_alloc_bytes, process_cpu_seconds_total).
