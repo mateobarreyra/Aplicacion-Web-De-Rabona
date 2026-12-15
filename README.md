@@ -34,8 +34,9 @@ Con PostgreSQL activo en local, ejecutar desde la raíz del proyecto:
 Con PostgreSQL activo en local, ejecutar desde la raíz del proyecto:
 
 ```bash
-make db-schema   # Solo la primera vez para crear las tablas
-make run-app     # Levanta el servidor en http://localhost:8080```
+make db-schema
+make run-app
+```
 
 2. Vista Pública vs. Panel de Administración
 Portada Pública (http://localhost:8080/): Acceso libre de solo lectura. Muestra los partidos de la jornada y las tablas de posiciones (filtrables por liga sin recargar), sin formularios ni enlaces visibles hacia /admin.
