@@ -206,7 +206,7 @@ templ PublicPage(ligas []DataBase.Liga, equipos []DataBase.Equipo, partidos []Da
 						for i, eq := range equipos {
 							if i < 6 {
 								<li class="sidebar-club-item">
-									<span class="club-avatar">{ string([]rune(eq.Nombre)[0]) }</span>
+									@EscudoEquipo(eq.Nombre, eq.EscudoUrl, "sm")
 									<span class="sidebar-link-text">{ eq.Nombre }</span>
 								</li>
 							}

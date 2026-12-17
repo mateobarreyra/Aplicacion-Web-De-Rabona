@@ -2,6 +2,7 @@ package Views
 
 import (
 	"fmt"
+	"strings"
 	"DeRabona/DataBase"
 )
 
@@ -13,6 +14,36 @@ func nombreEquipo(equipos []DataBase.Equipo, id int32) string {
 		}
 	}
 	return fmt.Sprintf("Equipo #%d", id)
+}
+
+// Función auxiliar para obtener la URL del escudo del equipo a partir de su ID
+func escudoEquipo(equipos []DataBase.Equipo, id int32) string {
+	for _, eq := range equipos {
+		if eq.ID == id {
+			return eq.EscudoUrl
+		}
+	}
+	return ""
+}
+
+// Componente reutilizable para mostrar el escudo o una inicial de fallback
+templ EscudoEquipo(nombre string, escudoURL string, size string) {
+	if escudoURL != "" {
+		<img
+			src={ escudoURL }
+			alt={ "Escudo " + nombre }
+			class={ "escudo-img escudo-" + size }
+			loading="lazy"
+		/>
+	} else {
+		<span class={ "escudo-fallback escudo-" + size } aria-hidden="true">
+			if len([]rune(nombre)) > 0 {
+				{ strings.ToUpper(string([]rune(nombre)[0])) }
+			} else {
+				?
+			}
+		</span>
+	}
 }
 
 // 1. LISTA DE LIGAS (Panel Admin)
@@ -93,7 +124,12 @@ templ EquipoList(equipos []DataBase.Equipo) {
 					for _, eq := range equipos {
 						<tr>
 							<td class="col-id"><span class="id-badge">#{ fmt.Sprintf("%d", eq.ID) }</span></td>
-							<td><strong>{ eq.Nombre }</strong></td>
+							<td>
+								<div class="team-cell">
+									@EscudoEquipo(eq.Nombre, eq.EscudoUrl, "sm")
+									<strong>{ eq.Nombre }</strong>
+								</div>
+							</td>
 							<td class="col-accion">
 								<button
 									type="button"
@@ -149,9 +185,15 @@ templ PartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) {
 						<tr>
 							<td>
 								<div class="match-inline">
-									<span class="team-name">{ nombreEquipo(equipos, p.EquipoLocalID) }</span>
+									<div class="team-cell">
+										@EscudoEquipo(nombreEquipo(equipos, p.EquipoLocalID), escudoEquipo(equipos, p.EquipoLocalID), "sm")
+										<span class="team-name">{ nombreEquipo(equipos, p.EquipoLocalID) }</span>
+									</div>
 									<span class="score-pill">{ fmt.Sprintf("%d - %d", p.GolesLocal.Int32, p.GolesVisitante.Int32) }</span>
-									<span class="team-name">{ nombreEquipo(equipos, p.EquipoVisitanteID) }</span>
+									<div class="team-cell">
+										@EscudoEquipo(nombreEquipo(equipos, p.EquipoVisitanteID), escudoEquipo(equipos, p.EquipoVisitanteID), "sm")
+										<span class="team-name">{ nombreEquipo(equipos, p.EquipoVisitanteID) }</span>
+									</div>
 								</div>
 							</td>
 							<td>
@@ -253,7 +295,10 @@ templ tablaListRender(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 									</span>
 								</td>
 								<td class="col-equipo">
-									<strong>{ pos.Equipo }</strong>
+									<div class="team-cell">
+										@EscudoEquipo(pos.Equipo, pos.EscudoUrl, "sm")
+										<strong>{ pos.Equipo }</strong>
+									</div>
 								</td>
 								<td class="col-pts">
 									<span class="pts-pill">{ fmt.Sprintf("%d", pos.Puntos.Int32) }</span>
@@ -308,9 +353,15 @@ templ PublicPartidoList(partidos []DataBase.Partido, equipos []DataBase.Equipo) 
 					<tr>
 						<td>
 							<div class="match-teams">
-								<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
+								<div class="team-cell">
+									@EscudoEquipo(nombreEquipo(equipos, p.EquipoLocalID), escudoEquipo(equipos, p.EquipoLocalID), "sm")
+									<strong>{ nombreEquipo(equipos, p.EquipoLocalID) }</strong>
+								</div>
 								<span class="vs-divider">vs</span>
-								<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+								<div class="team-cell">
+									@EscudoEquipo(nombreEquipo(equipos, p.EquipoVisitanteID), escudoEquipo(equipos, p.EquipoVisitanteID), "sm")
+									<strong>{ nombreEquipo(equipos, p.EquipoVisitanteID) }</strong>
+								</div>
 							</div>
 						</td>
 						<td class="col-center">
@@ -380,7 +431,10 @@ templ PublicTablaList(ligas []DataBase.Liga, tabla []DataBase.GetTablaPorLigaRow
 									</span>
 								</td>
 								<td class="col-equipo">
-									<strong>{ pos.Equipo }</strong>
+									<div class="team-cell">
+										@EscudoEquipo(pos.Equipo, pos.EscudoUrl, "sm")
+										<strong>{ pos.Equipo }</strong>
+									</div>
 								</td>
 								<td class="col-pts">
 									<span class="pts-pill">{ fmt.Sprintf("%d", pos.Puntos.Int32) }</span>

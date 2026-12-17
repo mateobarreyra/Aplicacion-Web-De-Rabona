@@ -34,12 +34,14 @@ templ LigaForm() {
 	</form>
 }
 
-// 2. COMPONENTE: FORMULARIO DE EQUIPOS (CON HTMX)
+// 2. COMPONENTE: FORMULARIO DE EQUIPOS (CON HTMX Y SUBIDA DE ESCUDO)
 templ EquipoForm() {
 	<form
 		action="/equipos"
 		method="POST"
+		enctype="multipart/form-data"
 		hx-post="/equipos"
+		hx-encoding="multipart/form-data"
 		hx-target="#lista-equipos"
 		hx-swap="outerHTML"
 		hx-on::after-request="if(event.detail.successful) this.reset()"
@@ -51,6 +53,11 @@ templ EquipoForm() {
 			<div class="form-group">
 				<label for="nombre_equipo">Nombre del Equipo</label>
 				<input type="text" id="nombre_equipo" name="nombre" placeholder="Ej. Boca Juniors" required/>
+			</div>
+
+			<div class="form-group">
+				<label for="escudo_equipo">Escudo (PNG, JPG o WEBP · máx 2 MB)</label>
+				<input type="file" id="escudo_equipo" name="escudo" accept="image/png,image/jpeg,image/webp"/>
 			</div>
 
 			<button type="submit" class="btn-yellow full-width">Guardar Equipo</button>

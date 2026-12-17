@@ -9,8 +9,9 @@ import (
 )
 
 type Equipo struct {
-	ID     int32
-	Nombre string
+	ID        int32
+	Nombre    string
+	EscudoUrl string
 }
 
 type Liga struct {

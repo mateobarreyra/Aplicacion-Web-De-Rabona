@@ -26,6 +26,8 @@ services:
     profiles: ["full"]
     ports:
       - "8080:8080"
+    volumes:
+      - ./static/uploads:/app/static/uploads
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:

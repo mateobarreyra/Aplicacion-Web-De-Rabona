@@ -1225,3 +1225,80 @@ select:focus {
         grid-template-columns: 1fr;
     }
 }
+/* ==========================================================================
+   ESCUDOS DE EQUIPOS
+   ========================================================================== */
+
+.team-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.escudo-img,
+.escudo-fallback {
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+.escudo-sm {
+    width: 24px;
+    height: 24px;
+}
+
+.escudo-md {
+    width: 36px;
+    height: 36px;
+}
+
+.escudo-lg {
+    width: 64px;
+    height: 64px;
+}
+
+.escudo-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   OVERRIDE: ANCHO COMPLETO Y MEJOR PROPORCIÓN DEL DASHBOARD
+   ========================================================================== */
+.page-content {
+    max-width: 100%;
+    padding: 24px clamp(20px, 2.5vw, 40px);
+}
+
+.dashboard-layout {
+    grid-template-columns: 260px minmax(0, 1fr) 300px;
+    gap: 28px;
+}
+
+.dashboard-layout.admin-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 28px;
+}
+
+.escudo-sm {
+    width: 28px;
+    height: 28px;
+}

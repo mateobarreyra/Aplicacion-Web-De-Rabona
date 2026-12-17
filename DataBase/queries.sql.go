@@ -12,16 +12,21 @@ import (
 
 const createEquipo = `-- name: CreateEquipo :one
 
-INSERT INTO equipos (nombre) 
-VALUES ($1) 
-RETURNING id, nombre
+INSERT INTO equipos (nombre, escudo_url) 
+VALUES ($1, $2) 
+RETURNING id, nombre, escudo_url
 `
 
+type CreateEquipoParams struct {
+	Nombre    string
+	EscudoUrl string
+}
+
 // CRUD PARA LA TABLA: EQUIPOS
-func (q *Queries) CreateEquipo(ctx context.Context, nombre string) (Equipo, error) {
-	row := q.db.QueryRowContext(ctx, createEquipo, nombre)
+func (q *Queries) CreateEquipo(ctx context.Context, arg CreateEquipoParams) (Equipo, error) {
+	row := q.db.QueryRowContext(ctx, createEquipo, arg.Nombre, arg.EscudoUrl)
 	var i Equipo
-	err := row.Scan(&i.ID, &i.Nombre)
+	err := row.Scan(&i.ID, &i.Nombre, &i.EscudoUrl)
 	return i, err
 }
 
@@ -188,7 +193,7 @@ func (q *Queries) DeletePartido(ctx context.Context, id int32) error {
 
 const getEquipo = `-- name: GetEquipo :one
 
-SELECT id, nombre FROM equipos 
+SELECT id, nombre, escudo_url FROM equipos 
 WHERE id = $1
 `
 
@@ -196,7 +201,7 @@ WHERE id = $1
 func (q *Queries) GetEquipo(ctx context.Context, id int32) (Equipo, error) {
 	row := q.db.QueryRowContext(ctx, getEquipo, id)
 	var i Equipo
-	err := row.Scan(&i.ID, &i.Nombre)
+	err := row.Scan(&i.ID, &i.Nombre, &i.EscudoUrl)
 	return i, err
 }
 
@@ -237,7 +242,7 @@ func (q *Queries) GetPartido(ctx context.Context, id int32) (Partido, error) {
 }
 
 const getTablaPorLiga = `-- name: GetTablaPorLiga :many
-SELECT t.liga_id, t.equipo_id, e.nombre as equipo, t.puntos, t.partidos_jugados, t.partidos_ganados, t.partidos_empatados, t.partidos_perdidos
+SELECT t.liga_id, t.equipo_id, e.nombre as equipo, e.escudo_url, t.puntos, t.partidos_jugados, t.partidos_ganados, t.partidos_empatados, t.partidos_perdidos
 FROM tabla_posiciones t
 JOIN equipos e ON t.equipo_id = e.id
 WHERE t.liga_id = $1
@@ -248,6 +253,7 @@ type GetTablaPorLigaRow struct {
 	LigaID            int32
 	EquipoID          int32
 	Equipo            string
+	EscudoUrl         string
 	Puntos            sql.NullInt32
 	PartidosJugados   sql.NullInt32
 	PartidosGanados   sql.NullInt32
@@ -268,6 +274,7 @@ func (q *Queries) GetTablaPorLiga(ctx context.Context, ligaID int32) ([]GetTabla
 			&i.LigaID,
 			&i.EquipoID,
 			&i.Equipo,
+			&i.EscudoUrl,
 			&i.Puntos,
 			&i.PartidosJugados,
 			&i.PartidosGanados,
@@ -306,7 +313,7 @@ func (q *Queries) GetUsuarioByUsername(ctx context.Context, username string) (Us
 }
 
 const listEquipos = `-- name: ListEquipos :many
-SELECT id, nombre FROM equipos 
+SELECT id, nombre, escudo_url FROM equipos 
 ORDER BY nombre ASC
 `
 
@@ -319,7 +326,7 @@ func (q *Queries) ListEquipos(ctx context.Context) ([]Equipo, error) {
 	var items []Equipo
 	for rows.Next() {
 		var i Equipo
-		if err := rows.Scan(&i.ID, &i.Nombre); err != nil {
+		if err := rows.Scan(&i.ID, &i.Nombre, &i.EscudoUrl); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -506,18 +513,20 @@ func (q *Queries) RestarTabla(ctx context.Context, arg RestarTablaParams) error 
 
 const updateEquipo = `-- name: UpdateEquipo :exec
 UPDATE equipos
-SET nombre = $2
+SET nombre = $2,
+    escudo_url = $3
 WHERE id = $1
-RETURNING id, nombre
+RETURNING id, nombre, escudo_url
 `
 
 type UpdateEquipoParams struct {
-	ID     int32
-	Nombre string
+	ID        int32
+	Nombre    string
+	EscudoUrl string
 }
 
 func (q *Queries) UpdateEquipo(ctx context.Context, arg UpdateEquipoParams) error {
-	_, err := q.db.ExecContext(ctx, updateEquipo, arg.ID, arg.Nombre)
+	_, err := q.db.ExecContext(ctx, updateEquipo, arg.ID, arg.Nombre, arg.EscudoUrl)
 	return err
 }
 

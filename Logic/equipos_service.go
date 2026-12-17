@@ -18,7 +18,7 @@ func (s *EquiposService) CreateEquipo(ctx context.Context, nombre string) (DataB
 	if nombre == "" {
 		return DataBase.Equipo{}, errors.New("el nombre del equipo no puede estar vacío")
 	}
-	return s.Repo.CreateEquipo(ctx, nombre)
+	return s.Repo.CreateEquipo(ctx, DataBase.CreateEquipoParams{Nombre: nombre})
 }
 
 // ListEquipos devuelve todos los equipos
