@@ -19,13 +19,18 @@ Nota sobre Credenciales y Entorno de Prueba: Las credenciales por defecto inclui
 
 Capturas de Pantalla de La Pagina Web:
 
-<img width="1887" height="942" alt="Captura de pantalla de 2026-12-15 18-42-57" src="https://github.com/user-attachments/assets/fa8b573c-6e3c-43ad-991c-462c4fbe1678" />
+<img width="1905" height="908" alt="1rab" src="https://github.com/user-attachments/assets/ac0df728-7fde-4a2f-8ca8-11e4f7f35110" />
 
-<img width="1898" height="933" alt="Captura de pantalla de 2026-12-15 18-43-21" src="https://github.com/user-attachments/assets/fbcdf873-db0f-4272-ad9b-b786b3bf7af2" />
+<img width="1902" height="946" alt="2rab" src="https://github.com/user-attachments/assets/2d41fc06-a5b2-4b84-afb6-e726e2922ad8" />
 
-<img width="1892" height="922" alt="Captura de pantalla de 2026-12-15 18-43-45" src="https://github.com/user-attachments/assets/1db83b78-9a3d-493a-9798-030206428ad0" />
+<img width="1881" height="837" alt="3rab" src="https://github.com/user-attachments/assets/5a3c8641-7e37-4715-8cc7-928a109ffc8f" />
 
-<img width="1896" height="931" alt="Captura de pantalla de 2026-12-15 18-44-02" src="https://github.com/user-attachments/assets/b2f7df65-3f54-4137-a614-f0158a3b719a" />
+<img width="1893" height="687" alt="rab 4" src="https://github.com/user-attachments/assets/7c3d1e8a-f4d7-403a-a882-41d1ca3ed0a6" />
 
+<img width="1829" height="580" alt="rab5" src="https://github.com/user-attachments/assets/45f584de-13eb-4299-bead-0d486bcb6ef1" />
+
+<img width="1499" height="667" alt="rab 6" src="https://github.com/user-attachments/assets/f0e89628-d97b-4744-874a-f37a59ea26d7" />
+
+<img width="1754" height="523" alt="rab7" src="https://github.com/user-attachments/assets/664cbb55-6158-459a-8bca-73a1ba9d0632" />
 
 
